@@ -1,0 +1,30 @@
+# Build output (regenerate with: node tools/build.mjs)
+dist/
+
+# Cloudflare / Wrangler local state and account cache
+.wrangler/
+.dev.vars*
+
+# Credentials and secrets
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+
+# Local-network helpers (contain the home network address)
+phone.html
+start-lan-server.ps1
+assets/phone-qr.*
+
+# Dependencies, logs, temp and OS files
+node_modules/
+*.log
+*.tmp
+*.bak
+__pycache__/
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

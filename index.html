@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070a22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ASAS Pulse">
+<meta name="description" content="ASAS Pulse — an endless rhythm tap game. Tap the ASAS tiles to the beat, hold the long ones, chase the crowns. Arabic and English.">
+<meta property="og:title" content="ASAS Pulse">
+<meta property="og:description" content="Tap the rhythm. Chase the crowns. — اضغط مع الإيقاع، واجمع التيجان.">
+<meta property="og:image" content="assets/icon-512.png">
+<title>ASAS Pulse</title>
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<main id="stage">
+  <canvas id="game" role="img" data-i18n-aria="boardLabel" aria-label="Game board: four lanes of falling ASAS tiles"></canvas>
+
+  <div id="hud" hidden>
+    <button id="btnPause" class="icon-btn" type="button" data-i18n-aria="pause" aria-label="Pause">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+    </button>
+    <div id="shieldBadge" class="shield-badge" hidden aria-live="polite">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/></svg>
+      <span id="shieldCount">1</span><span class="sr-only" data-i18n="shields"> shields</span>
+    </div>
+  </div>
+
+  <div id="countdown" aria-live="assertive"></div>
+
+  <!-- MENU -->
+  <section id="menu" class="screen active" aria-labelledby="menuTitle">
+    <button id="btnLang" class="lang-btn" type="button" lang="ar" dir="auto" aria-label="التبديل إلى العربية">العربية</button>
+    <div class="hero">
+      <div class="hero-glow"></div>
+      <img class="hero-logo" src="assets/asas-logo.png" alt="ASAS" width="990" height="290">
+    </div>
+    <h1 id="menuTitle" class="title" data-i18n="title">PULSE</h1>
+    <p class="tag" data-i18n="tag">Tap the rhythm. Chase the crowns.</p>
+    <div class="best-pill"><span data-i18n="best">Best</span> <b id="menuBest">0</b></div>
+    <button id="btnPlay" class="btn primary" type="button" data-i18n-aria="play" aria-label="Play">
+      <svg class="play-ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+      <span data-i18n="play">Play</span>
+    </button>
+    <div class="row">
+      <button id="btnHow" class="btn ghost" type="button" data-i18n="how">How to play</button>
+      <button id="btnSound" class="btn ghost" type="button" aria-pressed="true">Sound: On</button>
+    </div>
+  </section>
+
+  <!-- HOW TO -->
+  <section id="how" class="screen" aria-labelledby="howTitle">
+    <h2 id="howTitle" data-i18n="howTitle">How to play</h2>
+    <ul class="how-list">
+      <li><span class="how-ico tile-ico"><img src="assets/asas-logo.png" alt=""></span><div data-i18n-html="how1"></div></li>
+      <li><span class="how-ico hold-ico"></span><div data-i18n-html="how2"></div></li>
+      <li><span class="how-ico miss-ico" aria-hidden="true">✕</span><div data-i18n-html="how3"></div></li>
+      <li><span class="how-ico shield-ico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/></svg></span><div data-i18n-html="how4"></div></li>
+      <li><span class="how-ico star-ico" aria-hidden="true">★</span><div data-i18n-html="how5"></div></li>
+    </ul>
+    <p class="keys" data-i18n-html="keys"></p>
+    <button id="btnHowBack" class="btn primary" type="button" data-i18n="gotIt">Got it</button>
+  </section>
+
+  <!-- MUSIC STYLE -->
+  <section id="styles" class="screen" aria-labelledby="stylesTitle">
+    <h2 id="stylesTitle" data-i18n="chooseMusic">Choose your music</h2>
+    <div class="style-list" role="group" aria-labelledby="stylesTitle">
+      <button class="style-card" type="button" data-style="piano"><span class="style-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 5v9M12 5v9M16 5v9" stroke="currentColor" stroke-width="1.8"/><rect x="6.8" y="5" width="2.4" height="6" rx=".6"/><rect x="14.8" y="5" width="2.4" height="6" rx=".6"/></svg></span><span class="style-txt"><b data-i18n="st_piano"></b><small data-i18n="sd_piano"></small></span></button>
+      <button class="style-card" type="button" data-style="edm"><span class="style-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="style-txt"><b data-i18n="st_edm"></b><small data-i18n="sd_edm"></small></span></button>
+      <button class="style-card" type="button" data-style="cinematic"><span class="style-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M4 9h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 9 3.4 5.6l15.8-2.8.6 3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 4.8l2 3.2M13 3.9l2 3.2" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="style-txt"><b data-i18n="st_cinematic"></b><small data-i18n="sd_cinematic"></small></span></button>
+      <button class="style-card" type="button" data-style="oriental"><span class="style-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 2.5l2.7 4.2 4.9-1.1-1.1 4.9 4.2 2.7-4.2 2.7 1.1 4.9-4.9-1.1L12 21.9l-2.7-4.2-4.9 1.1 1.1-4.9-4.2-2.7 4.2-2.7-1.1-4.9 4.9 1.1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12.2" r="3"/></svg></span><span class="style-txt"><b data-i18n="st_oriental"></b><small data-i18n="sd_oriental"></small></span></button>
+      <button class="style-card" type="button" data-style="lofi"><span class="style-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5.4" fill="none" stroke="currentColor" stroke-width="1" opacity=".6"/><circle cx="12" cy="12" r="1.8"/></svg></span><span class="style-txt"><b data-i18n="st_lofi"></b><small data-i18n="sd_lofi"></small></span></button>
+    </div>
+    <button id="btnStylesBack" class="btn ghost" type="button" data-i18n="back">Back</button>
+  </section>
+
+  <!-- PAUSE -->
+  <section id="pause" class="screen" aria-labelledby="pauseTitle">
+    <h2 id="pauseTitle" data-i18n="paused">Paused</h2>
+    <button id="btnResume" class="btn primary" type="button" data-i18n="resume">Resume</button>
+    <button id="btnRestart" class="btn ghost" type="button" data-i18n="restart">Restart</button>
+    <button id="btnPauseMenu" class="btn ghost" type="button" data-i18n="mainMenu">Main menu</button>
+  </section>
+
+  <!-- REVIVE -->
+  <section id="revive" class="screen" aria-labelledby="reviveTitle">
+    <h2 id="reviveTitle" data-i18n="second">Second chance</h2>
+    <div class="revive-ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12c6d4"/><stop offset=".5" stop-color="#7a2ab8"/><stop offset="1" stop-color="#f0602a"/></linearGradient></defs>
+        <circle cx="60" cy="60" r="52" class="ring-bg"/>
+        <circle id="reviveArc" cx="60" cy="60" r="52" class="ring-fg"/>
+      </svg>
+      <span id="reviveNum">5</span>
+    </div>
+    <p class="muted" id="reviveText"></p>
+    <button id="btnContinue" class="btn primary" type="button" data-i18n="cont">Continue</button>
+    <button id="btnGiveUp" class="btn ghost" type="button" data-i18n="endRun">End run</button>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="screen" aria-labelledby="resTitle">
+    <h2 id="resTitle">Run complete</h2>
+    <div class="awards" id="awards"></div>
+    <div class="res-level" id="resLevel"></div>
+    <div class="res-score" id="resScore">0</div>
+    <div class="res-best" id="resBest">Best 0</div>
+    <dl class="stats">
+      <div><dt data-i18n="tiles">Tiles</dt><dd id="stTiles">0</dd></div>
+      <div><dt data-i18n="perfectPct">Perfect</dt><dd id="stPerfect">0%</dd></div>
+      <div><dt data-i18n="maxCombo">Max combo</dt><dd id="stCombo">0</dd></div>
+    </dl>
+    <button id="btnAgain" class="btn primary" type="button" data-i18n="playAgain">Play again</button>
+    <div class="row">
+      <button id="btnResMusic" class="btn ghost" type="button" data-i18n="changeMusic">Change music</button>
+      <button id="btnResMenu" class="btn ghost" type="button" data-i18n="mainMenu">Main menu</button>
+    </div>
+  </section>
+</main>
+
+<script src="js/i18n.js"></script>
+<script src="js/music.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/background.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
